@@ -1,0 +1,22 @@
+name: Verify skills
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  examples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate skill metadata, links and examples
+        run: python3 tools/verify.py --lint
+      - name: Build pinned Nimony
+        shell: bash
+        run: |
+          tools/bootstrap.sh "$RUNNER_TEMP/toolchain"
+          echo "NIMONY=$RUNNER_TEMP/toolchain/nimony/bin/nimony" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/toolchain/nim-2.4.4/bin" >> "$GITHUB_PATH"
+      - name: Check diagnostics and run both backends
+        run: python3 tools/verify.py --require-pin
