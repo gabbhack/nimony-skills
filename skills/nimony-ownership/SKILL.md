@@ -1,6 +1,7 @@
 ---
 name: nimony-ownership
 description: Choose Nimony parameter modes and lifetimes. Use for borrow errors, openArray views, readonlyView, zero-copy reads, non-nil references, move-only types or unexpected copies.
+license: CC0-1.0
 ---
 
 # Nimony ownership

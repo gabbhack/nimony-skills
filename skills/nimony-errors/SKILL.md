@@ -1,6 +1,7 @@
 ---
 name: nimony-errors
 description: Design Nimony failure contracts or migrate Result-based APIs to checked exceptions. Use for raises diagnostics, ErrorCode, typed exceptions, cleanup, callbacks and borrowed returns.
+license: CC0-1.0
 ---
 
 # Nimony errors

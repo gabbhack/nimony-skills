@@ -27,3 +27,6 @@ To update `nimony.rev`, test the existing pin first. Build the candidate in a
 new directory with `tools/bootstrap.sh DIR`, point `NIMONY` at its
 `nimony/bin/nimony`, then repeat both checks. Investigate changed diagnostics
 before adjusting expectations. Update links to resolved compiler issues.
+
+Contribute only material you can release under [CC0 1.0](LICENSE). Keep
+`license: CC0-1.0` in each skill's front matter so it travels with the skill.

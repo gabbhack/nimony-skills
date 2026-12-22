@@ -1,6 +1,7 @@
 ---
 name: nimony-plugins
 description: Build or debug Nimony compile-time plugins. Use for NIF generation, pragma arguments, template expansion, symbol capture, bindSym, genSym, needTypes and generic specialization.
+license: CC0-1.0
 ---
 
 # Nimony plugins

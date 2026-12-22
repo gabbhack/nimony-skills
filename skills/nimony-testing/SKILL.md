@@ -1,6 +1,7 @@
 ---
 name: nimony-testing
 description: Verify Nimony libraries, compiler fixes and examples. Use for nimony check, C versus native differences, negative diagnostics, clean builds and compile-time or allocation regressions.
+license: CC0-1.0
 ---
 
 # Test Nimony, not the bootstrap compiler

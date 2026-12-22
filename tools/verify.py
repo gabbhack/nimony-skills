@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / 'skills'
 PIN = (ROOT / 'nimony.rev').read_text().strip()
-HEADER = re.compile(r'---\nname: ([a-z0-9]+(?:-[a-z0-9]+)*)\ndescription: ([^\n]+)\n---\n')
+HEADER = re.compile(r'---\nname: ([a-z0-9]+(?:-[a-z0-9]+)*)\ndescription: ([^\n]+)\nlicense: CC0-1\.0\n---\n')
 FILE = re.compile(r'# ([a-z][a-z0-9]*)/([a-z][a-z0-9]*\.nim)')
 
 
@@ -28,7 +28,7 @@ def fences(doc):
     label = doc.relative_to(ROOT)
     if doc.name == 'SKILL.md':
         match = HEADER.match(text)
-        require(match, f'{label}: expected name and description in front matter')
+        require(match, f'{label}: expected name, description and CC0-1.0 license in front matter')
         name, desc = match.groups()
         require(name == doc.parent.name and len(name) <= 64, f'{label}: invalid name')
         require(0 < len(desc.strip()) <= 1024 and ': ' not in desc and ' #' not in desc,

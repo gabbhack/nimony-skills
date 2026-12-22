@@ -1,6 +1,7 @@
 ---
 name: nimony
 description: Write, port or review Nim 3 code for the Nimony compiler. Use for .nim files built with nimony, especially public APIs, sum types, generics, overloads and Nim 2 migration.
+license: CC0-1.0
 ---
 
 # Nimony

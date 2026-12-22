@@ -73,3 +73,10 @@ diagnostics for negative cases. It never runs a negative case.
 [Writing examples and updating the pin](CONTRIBUTING.md) ·
 [Language](https://nimony.org/language.html) ·
 [Compiler source](https://github.com/nim-lang/nimony)
+
+## License
+
+[CC0 1.0 Universal](LICENSE) covers the original skills, documentation,
+examples and tooling. Use, modify and redistribute them for any purpose,
+including commercial use. No attribution or share-alike required.
+Third-party projects retain their own licenses.
