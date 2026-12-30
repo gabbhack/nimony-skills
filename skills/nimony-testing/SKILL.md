@@ -1,30 +1,34 @@
 ---
 name: nimony-testing
-description: Verify Nimony libraries, compiler fixes and examples. Use for nimony check, C versus native differences, negative diagnostics, clean builds and compile-time or allocation regressions.
+description: Verify Nimony libraries, compiler fixes and examples. Use for nimony check, --fullCheck, C versus native differences, negative diagnostics, clean builds and compile-time or allocation regressions.
 license: CC0-1.0
 ---
 
-# Test Nimony, not the bootstrap compiler
+# Test the target Nimony build
 
 Record the project SHA, `nimony --version`, compiler source SHA, flags and
 import paths. Different revisions can report the same version. Use the
-project's test driver first. For an isolated consumer on Linux x86-64:
+project's test driver first. For an isolated consumer on Linux x86-64
+with Nimony 6.0.1 (`0a9be013`), run the following from the project root.
 
 ```sh
 set -eu
 cc=${NIMONY:-nimony}
 cache=$(mktemp -d)
 trap 'rm -rf "$cache"' EXIT
-"$cc" check --path:src --nimcache:"$cache/check" tests/client.nim
+export XDG_CACHE_HOME="$cache/xdg"
+"$cc" check --fullCheck --path:src --nimcache:"$cache/check" tests/client.nim
 for b in c n; do
   "$cc" "$b" -r --path:src --nimcache:"$cache/$b" tests/client.nim
   "$cc" "$b" -r -d:release --path:src --nimcache:"$cache/$b-release" tests/client.nim
 done
 ```
 
-`check` covers semantics, not code generation or execution. `c` uses the C
-backend; `n` uses the native backend. Test both. A backend failure is not
-proof of a frontend error.
+Plain `check` covers semantics. Add `--fullCheck` to run Hexer on project
+modules and catch lowering errors such as copying a move-only value.
+Use it only with `check`, separately from `--def` or `--usages`.
+Execute both C (`c`) and native (`n`) builds to check generated code.
+`-d:release` enables speed optimizations and retains runtime checks.
 
 ## Pair evidence with a control
 
@@ -52,5 +56,5 @@ Report medians and dispersion, not the fastest run. For runtime, validate
 outputs, warm up, count allocations per operation and time success and
 failure separately. Do not add overlapping compiler phase times.
 
-See [Diagnostic controls](references/diagnostics.md) for a runnable pair and
-failure classification.
+See [Diagnostic controls](references/diagnostics.md) for a runnable pair,
+project configuration and failure classification.

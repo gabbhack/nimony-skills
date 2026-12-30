@@ -1,13 +1,13 @@
 # Nimony skills
 
-Five [Agent Skills](https://agentskills.io/specification) for **Nim 3 / Nimony**.
-Each works alone. Short instructions cover decisions; linked examples show
+Five [Agent Skills](https://agentskills.io/specification) for **Nimony 6**.
+Each works alone. Short instructions cover decisions. Linked examples show
 what compiles, what runs and what must fail.
 
 | Skill | Reach for it when… |
 |---|---|
 | [nimony](skills/nimony/SKILL.md) | Designing an API, matching a sum, constraining a generic or porting Nim 2 code |
-| [nimony-plugins](skills/nimony-plugins/SKILL.md) | Generating NIF, preventing name capture or requesting declarations during specialization |
+| [nimony-plugins](skills/nimony-plugins/SKILL.md) | Generating NIF, preventing capture or inspecting generic and imported declarations |
 | [nimony-ownership](skills/nimony-ownership/SKILL.md) | Choosing parameter modes, returning views or tracing moves and destruction |
 | [nimony-errors](skills/nimony-errors/SKILL.md) | Choosing a failure channel, declaring effects or migrating a `Result` API |
 | [nimony-testing](skills/nimony-testing/SKILL.md) | Comparing backends, isolating compiler behavior or measuring a regression |
@@ -40,7 +40,8 @@ The agent needs no access to this repository after copying.
 
 ## Verify
 
-The examples target Linux amd64, Nimony 0.6.5, default language settings.
+The examples target Nimony 6.0.1 development on Linux amd64 with default
+language settings. They also run on [v6.0.0](https://github.com/nim-lang/nimony/tree/v6.0.0).
 [**nimony.rev**](nimony.rev) pins the compiler source. A version string alone
 does not identify a build. The target project's revision takes precedence.
 

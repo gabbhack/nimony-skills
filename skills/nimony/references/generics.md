@@ -38,6 +38,33 @@ Do not infer the lookup rules for built-ins from this example. If two
 modules export equally suitable overloads, qualify the intended operation.
 A local helper in the owner can pin a policy before a consumer specializes it.
 
+## Break a tie deliberately
+
+On `0a9be013` the number of exact matches matters before generic specificity.
+For specificity, a signature must do at least as well on every parameter and
+better on one. Here each candidate wins on a different argument. Add a
+concrete overload only if the intersection has a defined meaning.
+
+```nim
+# ranking/labels.nim
+func label*[T](x: int; y: T): string = "left"
+func label*[T](x: T; y: int): string = "right"
+```
+
+```nim
+# ranking/mixed.nim
+# expect: left:right
+import labels, std/syncio
+echo label(1, "b"), ":", label("a", 2)
+```
+
+```nim
+# ranking/tied.nim
+# reject: ambiguous call: 'label'
+import labels
+discard label(1, 2)
+```
+
 ## Type arguments
 
 ```nim

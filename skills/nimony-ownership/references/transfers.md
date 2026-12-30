@@ -59,15 +59,91 @@ The output must occur exactly once. Add a failing path and inactive variants
 before claiming cleanup is correct. A `sink` parameter alone does not prove
 that the call moved. Test a read after the transfer separately.
 
-## Version-sensitive behavior
+## Separate the cursor from its input
 
-These are compiler observations, **not permissions**. Reduce each case to a
-standalone file and test the project's actual revision. Keep invalid lifetime
-and write examples compile-only.
+On `0a9be013` a reader returned by a helper can advance its own cursor
+([#3590](https://github.com/nim-lang/nimony/issues/3590)). Its stored
+`openArray` still yields read-only elements
+([#3591](https://github.com/nim-lang/nimony/issues/3591)).
 
-- [#3575](https://github.com/nim-lang/nimony/issues/3575): extracting a field may hide a borrow of a dead local.
-- [#3591](https://github.com/nim-lang/nimony/issues/3591): a constructor can lose a stored view's read-only restriction.
-- [#3590](https://github.com/nim-lang/nimony/issues/3590): after `9907b8d8`, returning a reader through a helper can also freeze its independent cursor. Compare a direct constructor and a helper. Check both the allowed cursor update and the rejected input write.
+```nim
+# cursor/reader.nim
+type Reader* = object
+  data*: openArray[char]
+  pos*: int
+
+func start*(s: openArray[char]): Reader = Reader(data: s, pos: 0)
+```
+
+```nim
+# cursor/read.nim
+# expect: b
+import reader, std/syncio
+let text = "abc"
+var r = start(text)
+inc r.pos
+echo r.data[r.pos]
+```
+
+```nim
+# cursor/write.nim
+# reject: cannot pass r.data[0] to var/out T parameter
+import reader
+proc clear(c: var char) = c = ' '
+let text = "abc"
+var r = start(text)
+clear(r.data[0])
+```
+
+Check lifetime independently. On `0a9be013` returning
+`local.toOpenArray()` directly fails for a local string. Storing that view
+in an object and returning its field still compiles
+([#3575](https://github.com/nim-lang/nimony/issues/3575)). Neither path
+keeps the string alive. Compile such probes without running them.
+
+## Write into a slice
+
+```nim
+# slice/replace.nim
+# expect: 1:7:3
+import std/syncio
+proc replaceFirst(a: var openArray[int]) =
+  if a.len > 0: a[0] = 7
+
+var counts = [1, 2, 3]
+replaceFirst(toMutOpenArray(counts, 1, 2))
+echo counts[0], ":", counts[1], ":", counts[2]
+```
+
+## Check argument evaluation
+
+A later argument can invalidate an earlier one before the callee reads it.
+Take an owned copy first when the call really needs both operations.
+
+```nim
+# arguments/queue.nim
+proc empty*(words: var seq[string]): int =
+  words.shrink(0)
+  result = words.len
+func format*(head: string; left: int): string = head & ":" & $left
+```
+
+```nim
+# arguments/saved.nim
+# expect: first:0
+import queue, std/syncio
+var words = @["first", "last"]
+let saved = words[0]
+echo format(saved, empty(words))
+```
+
+```nim
+# arguments/overlap.nim
+# reject: 'words' is borrowed and cannot be mutated
+import queue
+var words = @["first", "last"]
+discard format(words[0], empty(words))
+```
 
 ## Borrow a location
 

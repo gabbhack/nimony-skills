@@ -1,14 +1,14 @@
 ---
 name: nimony-plugins
-description: Build or debug Nimony compile-time plugins. Use for NIF generation, pragma arguments, template expansion, symbol capture, bindSym, genSym, needTypes and generic specialization.
+description: Build or debug Nimony compile-time plugins. Use for NIF generation, pragma arguments, template expansion, symbol capture, bindSym, genSym, needTypes, loadForeignModule and generic specialization.
 license: CC0-1.0
 ---
 
 # Nimony plugins
 
 Read `src/nimony/lib/plugins.nim` in the compiler checkout that built the
-active `bin/nimony`. Match its enums and signatures. A plugin runs in a
-separate process; it cannot query arbitrary compiler scopes.
+active `bin/nimony`. These examples target `0a9be013`. A plugin runs in a
+separate process and cannot query arbitrary compiler scopes.
 
 ## Choose the boundary
 
@@ -22,6 +22,11 @@ separate process; it cannot query arbitrary compiler scopes.
 Resolve `.plugin` paths relative to the pragma file. Share an executable
 across related entry points with `pluginName(root)`. Treat invocations as
 independent and deterministic. Declare file inputs with `dependsOn`.
+
+Look in the supplied tree and definitions first. Request missing type
+definitions with `needTypes`. For a known imported symbol, use
+`loadForeignModule` to inspect its defining module, including routine bodies.
+Treat a cache miss as unknown.
 
 ## Decide who owns each name
 
@@ -38,4 +43,5 @@ independent and deterministic. Declare file inputs with `dependsOn`.
 4. Return `errorTree(message, node)` for invalid input. Keep assertions for internal invariants. `saveTree` consumes the result.
 
 Read [Hygienic expansion](references/hygiene.md) for a runnable example or
-[Type requests](references/types.md) for `needTypes` and `deferExpansion`.
+[Declaration lookup](references/types.md) for `needTypes`, `deferExpansion`
+and `loadForeignModule`.
