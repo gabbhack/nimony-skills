@@ -27,7 +27,7 @@ before turning a preference into a finding.
 - **A local objection can coexist with a better design.** In [PR #3735](https://github.com/nim-lang/nimony/pull/3735#discussion_r5083867258) the concern was deletion cost. [Caller responsibility](https://github.com/nim-lang/nimony/pull/3735#discussion_r5086275935) answered a question about lenient aliasing. Araq [agreed to split the change](https://github.com/nim-lang/nimony/pull/3735#discussion_r5086279109) and [welcomed a separate set design](https://github.com/nim-lang/nimony/issues/3767#issuecomment-8218594142). None of this establishes a blanket ban on deletion.
 - **A hypothesis can stay a question.** In [Nim #27069](https://github.com/nim-lang/Nim/issues/27069#issuecomment-8099096720) Araq proposes toggling one option and explicitly leaves the explanation open. For a language change, [Nim #27044](https://github.com/nim-lang/Nim/pull/27044#issuecomment-7883207619) asks for the existing behavior, the documented rule and the cost of explaining the extension.
 
-## Forum, chat and essays
+## Forum and chat
 
 The [Nim community](https://nim-lang.org/community.html) publishes a shared
 chat archive. The Discord links below point to entries marked
@@ -37,4 +37,17 @@ chat archive. The Discord links below point to entries marked
 - [Discord, 8 March 2021](https://irclogs.nim-lang.org/08-03-2021.html#15:08:28) calls for profiling a surprising VM result. [Later that day](https://irclogs.nim-lang.org/08-03-2021.html#22:53:43) a file parsing discussion follows the memory cost and grammar assumptions of repeated splitting.
 - [IRC, 16 August 2019](https://irclogs.nim-lang.org/16-08-2019.html#13:55:55) considers what apparently small node-kind changes do to macros that already work.
 - [Forum on inference](https://forum.nim-lang.org/t/4743) discusses the cost of implicit rules in diagnostics and indirect calls. [The Nim 2.4 announcement](https://forum.nim-lang.org/t/14251) describes checking real packages for fallout. [The Nimony 6 release discussion](https://forum.nim-lang.org/t/14361#87361) gives a concrete example of review size delaying a feature.
-- [Zen of Nim](https://nim-lang.org/blog/2021/11/15/zen-of-nim.html) provides the background on analyzable code and specialization. [Nimony design principles](https://nim-lang.org/araq/nimony.html) explains the concern for predictable work. [Implementing NIF](https://nim-lang.org/araq/nif_implementation.html) illustrates why cursor bounds and buffer lifetime are separate questions.
+
+## Questions from the Nim and Nimony blogs
+
+These are review questions derived from the articles. Check the target
+version and flags before applying an older design discussion.
+
+- **What else did the fix admit?** In [Nimony 0.6.4](https://nimony.org/version_0_6_4.html) Araq explains why accepting an invalid program can turn a later correction into a compatibility break. Pair a newly permitted case with one that must still fail.
+- **Does it fail only in combination?** In [Nimony 6.0.0](https://nimony.org/version_6_0_0.html), planetis and Andreas Rumpf describe failures in combinations of otherwise working features. Remove each feature in turn. The same article explains the 6.x compatibility promise and migration warnings.
+- **Whose object changed?** [Write tracking, part 2](https://nim-lang.org/araq/writetracking_2.html) follows a write back through local bindings and calls. Compare returning the argument with constructing a fresh object. Inspect the caller's value after the call.
+- **When can the operation still fail?** [Quirky exceptions](https://nim-lang.org/araq/quirky_exceptions.html) uses a buffered file to expose a late error. Test the final flush independently of the exception model. See the [worked example](reviews.md#the-last-write-is-still-in-the-buffer).
+- **Which implementation did the adapter capture?** [Relays](https://nim-lang.org/araq/relays.html) shows why installation order matters. Replace the driver with a recording stub and check that one call reaches it exactly once.
+- **What did the measurement include?** [A cost model for Nim](https://nim-lang.org/blog/2022/11/11/a-cost-model-for-nim.html) separates allocating storage from initializing it and releasing the reachable graph. The [ORC benchmark](https://nim-lang.org/blog/2020/12/08/introducing-orc.html) deliberately amplifies one difference. Check a representative workload before generalizing.
+- **Which symbol survives a round trip?** [S-expressions](https://nim-lang.org/araq/sexpressions.html) explains how a trailing dot supplies the current module suffix. Compare the abbreviation with the full symbol through the NIF reader. [Implementing NIF](https://nim-lang.org/araq/nif_implementation.html) distinguishes cursor bounds from buffer lifetime.
+- For the design rationale behind analyzable code, specialization and predictable work, see [Zen of Nim](https://nim-lang.org/blog/2021/11/15/zen-of-nim.html) and [Nimony design principles](https://nim-lang.org/araq/nimony.html).

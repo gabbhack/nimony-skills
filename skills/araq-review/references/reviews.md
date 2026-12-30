@@ -1,7 +1,7 @@
 # Worked reviews
 
-These are original examples. The comments illustrate how to review a
-specific change. They are not quotations.
+These are original review comments. The file writer example examines a
+specific Nimony revision. The other scenarios are illustrative.
 
 ## A template replaces a function
 
@@ -62,6 +62,41 @@ echo scanned(plain), ":", plain.len, " ", scanned(binary), ":", binary.len
 Withdraw this for an API explicitly defined to write a NUL-terminated
 C string. Check how that boundary handles embedded NULs before suggesting
 a replacement.
+
+## The last write is still in the buffer
+
+On Linux, compare a device that accepts writes with one that opens but
+rejects writes. Check the error flag before and after close. Then try
+the same byte through the wrapper. The output records the observed bug.
+
+```nim
+# buffered/finish.nim
+# expect: false->false ok=true / false->true ok=true
+import std/syncio
+
+proc probe(path: string): string =
+  let f = open(path, fmWrite)
+  f.write "x"
+  let before = f.failed
+  close(f)
+  let ok = tryWriteFile(path, "x")
+  result = $before & "->" & $f.failed & " ok=" & $ok
+
+echo probe("/dev/null"), " / ", probe("/dev/full")
+```
+
+In [Nimony `0a9be013`](https://github.com/nim-lang/nimony/blob/0a9be013db2e0b2361859a3e72a39d2023447b43/lib/std/syncio.nim#L661-L670),
+`tryWriteFile` returns `true` for both paths. Its internal
+[`fclose`](https://github.com/nim-lang/nimony/blob/0a9be013db2e0b2361859a3e72a39d2023447b43/lib/std/syncio.nim#L423-L429)
+flushes the buffer and returns the OS close status. The flush can set
+the error flag even when the OS close succeeds.
+
+> `lib/std/syncio.nim:666` — `tryWriteFile("/dev/full", "x")` returns
+> `true`. Why check `failed(f)` before the flush? Check it after
+> `fclose` and keep the close status check.
+
+Retest on the target revision. Withdraw this finding once the second
+call reports `ok=false` and the control still reports `ok=true`.
 
 ## A compiler pass starts answering another pass's question
 

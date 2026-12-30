@@ -23,20 +23,22 @@ predict his approval. Keep the criticism about the code.
    does a general mechanism have to know about this one client? Name
    the operation, type or pass that could own the decision. Check that
    the simpler fix still handles the original failure.
-4. Change one detail of the example. Prefer the smallest input that
-   distinguishes this patch from the intended rule. Compare base and head
+4. Change one detail of the example. If two features interact, try each
+   alone as a control. Run the smallest counterexample on base and head
    when available. Drop objections disproved by a caller, guard or test.
 
 ## Choose the relevant questions
 
 | Change | Ask |
 |---|---|
+| Language rule | Which invalid program must the relaxed check still reject? Which callers would a stricter check break? Check the release's compatibility promise. |
 | Overload, converter or inference | What binds `T`? Try a second argument, a `distinct` type, an imported declaration or reversed declaration order. Can two candidates be incomparable? |
 | Template, macro or plugin | What needs expansion at each use? Try a side effect to count evaluations. Before closing a name, check whether user overloads are intentional. Try a custom collection alongside the built-in one. |
-| Ownership, effects or cleanup | Who owns the storage on the early return? Try a moved value, borrowed field, later mutating argument or failing callback. Check the active aliasing rules before demanding a runtime guard. |
+| Ownership or effects | Can the caller observe a write through a local alias or a helper's result? Try a borrowed field, a move or a later mutating argument. Check the active aliasing rules before demanding a runtime guard. |
+| Cleanup | Who owns the resource on an early return or a failed callback? If the last write fits in the buffer, who sees an error during flush or close? |
 | Compiler change | Which phase owns the decision? Can the existing traversal record the fact once? Look for a new tree walk, a parallel table or a backend rediscovering a known effect. What guarantees termination? |
 | Library or application API | Show the call that needs the new choice. Can a caller explain when to pick each overload? Would a local helper suffice? Check the existing naming family and source compatibility. |
-| Optimization | Who pays with the feature off? Check allocations, extra reads and worst-case work. Try the other word size or an empty input. Ask for a measurement if the cost is uncertain. |
+| Optimization | Who pays with the feature off? Count initialization, allocations, extra reads and destruction. Try the other word size or an empty input. Ask for measurements that distinguish worst-case work from typical use. |
 
 For **Nim**, use the project's `nim` command, memory manager and affected
 backends. Check a warm `--ic:on` build when the change affects persisted
